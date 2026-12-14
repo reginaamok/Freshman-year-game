@@ -1,0 +1,332 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Survive Freshman Year</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vh 20px;color:#392943;background:radial-gradient(#e7cbdc 1px,transparent 1px) 0 0/16px 16px,#fff1ef;font:16px/1.45 system-ui}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px}h1,h2,b,small,button,nav{font-family:monospace;font-weight:bold}h1{font-size:clamp(22px,4vw,42px);letter-spacing:-2px;text-shadow:2px 3px #ffabc4;margin:12px 0}h2{font-size:26px;line-height:1.1;margin:12px 0}main{display:grid;grid-template-columns:1.7fr 1fr;gap:20px}article,aside,section{background:#fffaf1;border:3px solid;border-radius:12px;box-shadow:4px 5px #493452;overflow:hidden}nav{background:#ffc2d3;padding:10px 15px;border-bottom:3px solid}canvas{display:block;width:100%;image-rendering:pixelated}aside{padding:22px}small{color:#963e68;letter-spacing:1px}section{margin:0 0 20px;padding:16px;gap:18px}section div{flex:1}i{display:block;background:#eee1e5;height:13px;border:2px solid;border-radius:4px;overflow:hidden;margin-top:6px}em{display:block;height:100%}button,input{background:#fffdf8;color:inherit;border:2px solid;border-radius:7px;padding:10px;font-size:15px;box-shadow:2px 3px #493452;cursor:pointer}button:hover,button:focus-visible{background:#ffdf89}button:active{transform:translate(2px,2px)}button:disabled{opacity:.5;cursor:default}aside button,input{display:block;width:100%;margin:10px 0;text-align:left}button span{display:block;font:13px system-ui;margin-top:4px}button.go{background:#ffacc5;text-align:center;margin-top:20px}footer{padding:14px;font-size:14px}p{margin:12px 0 18px}#room{position:relative}#room button{position:absolute;padding:4px 7px;font-size:clamp(11px,1.4vw,15px);background:#fff9dc;transform:translateX(-50%)}#room button:hover{background:#ffb6cf} @media(max-width:800px){main{grid-template-columns:1fr}body{padding:10px}section{flex-wrap:wrap;gap:8px;font-size:13px;padding:10px}section div{min-width:28%}aside{padding:15px}h1{letter-spacing:-1px}}
+canvas{cursor:pointer}.pad{display:flex;gap:6px;padding:10px;flex-wrap:wrap;justify-content:center}.pad button{touch-action:none;user-select:none;min-width:44px;min-height:44px;font-size:18px;padding:6px}#use{flex:1;background:#ffd5a5;font-size:14px}center{font:13px system-ui}aside button{margin:7px 0;padding:8px}aside{padding:16px}main>div{min-width:0} @media(min-width:801px){article{position:sticky;top:8px}}@media(max-width:520px){.pad{gap:4px;padding:7px}.pad button{min-width:39px}#use{font-size:12px}center{font-size:11px}} .people{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:15px}.people button{margin:2px 0}dialog{width:min(425px,92vw);background:#fff8ed;color:#392943;border:3px solid;border-radius:15px;box-shadow:6px 6px #493452;padding:22px}dialog::backdrop{background:#24183b88}dialog button{display:block;text-align:left;margin:12px 0;width:100%}strong{color:#b43868;font-size:20px}.bye{background:#ebddf7}summary{cursor:pointer;font-weight:bold;margin:12px 0}#talk{background:#ffdf89} #cancelText{float:right;width:40px;height:40px;margin:0 0 8px 8px;padding:0;text-align:center;font-size:26px}#textBox h2{margin-top:4px}</style>
+<header><h1>Survive Freshman Year</h1><button onclick="if(!started||confirm('Start a new year?'))location.reload()">↻ Reset</button></header>
+<section id=stats></section><main><div><article><nav><div id=date></div><div id=where>♥ ROOM 214</div></nav><div id=room><canvas width=240 height=154></canvas><div id=spots></div></div><div id=controls hidden><div class=pad><button data-dir=a>←</button><button data-dir=w>↑</button><button data-dir=s>↓</button><button data-dir=d>→</button><button hidden id=talk onclick="speak(closest())">Talk</button><button id=use onclick="use()">E</button></div><center>WASD / arrows to walk · E to interact · T to talk · or tap</center></div><footer id=log aria-live=polite></footer></article></div><aside id=panel></aside></main>
+<dialog id="chat"></dialog><dialog id="textBox" aria-labelledby="textTitle"><button id="cancelText" aria-label="Close Text friends" autofocus onclick="this.closest('dialog').close()">×</button><h2 id="textTitle">Text friends</h2><p id="textCost"></p><p>This uses your activity for the month.</p><button class="go" id="confirmText">Text friends</button></dialog><script>
+const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),ink='#463354',cream='#fff2d9',pink='#ed829f',wood='#c77d70',mint='#73b5a2'
+let hair=0,skin=0,shirt=0,month=0,started=false,player='Alex',bond=0,prep=0,historyLog=[],s=[30,120,75,65,20],names=['GPA','Cash','Energy','Happiness','Popularity'],months='August September October November December January February March April May'.split(' ')
+function draw(){
+function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function box(x,y,w,h,c){r(x,y,w,h,ink);r(x+1,y+1,w-2,h-2,c)}
+r(0,0,240,154,'#f7c2c2');for(let x=0;x<240;x+=8)r(x,0,2,104,'#ffcfca')
+r(0,102,240,52,'#df987e');for(let y=104;y<154;y+=9){r(0,y,240,1,wood);for(let x=y%2*23;x<240;x+=46)r(x,y,1,9,wood)}
+box(0,97,240,7,wood)
+box(85,11,70,63,cream);r(89,15,62,54,month>=4&&month<=6?'#9daddd':'#8bcedf')
+r(129,21,11,11,'#fff6aa');for(let x of [94,117,136]){r(x,35-x%7,13,3,cream);r(x+4,32-x%7,6,4,cream)}
+for(let x=89;x<151;x+=7){let y=45+x%11;r(x,y,7,69-y,'#877da9');r(x+2,y+3,2,3,cream);r(x+2,y+9,2,3,cream)}
+r(118,14,3,56,cream);r(87,41,66,3,cream);box(80,69,80,6,cream)
+for(let x of [79,148]){box(x,8,14,60,'#bf87b3');r(x+4,10,3,56,'#e6abd0');r(x,43,14,4,cream)}
+for(let x=0;x<240;x++){let y=Math.round(4+8*Math.sin(Math.PI*x/80)**2);r(x,y,1,1,ink);if(x%10==0)r(x,y+1,3,4,'#fff69a')}
+box(13,24,27,32,cream);r(16,27,21,26,'#ae9ad1');r(22,32,9,9,'#ffdaa2');r(16,44,21,9,mint)
+box(49,30,21,19,cream);r(53,34,13,11,pink)
+box(5,64,12,54,wood);box(9,80,75,36,wood);box(10,74,73,30,cream);box(13,68,27,14,'#fffaf1');box(35,74,49,31,pink)
+for(let x=39;x<82;x+=10)for(let y=78;y<103;y+=9){r(x,y,5,1,cream);r(x+2,y-2,1,5,cream)}
+box(78,77,9,41,wood)
+box(171,36,63,5,wood);for(let j=0;j<7;j++)box(175+j*5,20+j%3*3,6,17-j%3*3,[pink,mint,cream][j%3])
+function plant(x,y){box(x,y,12,10,'#e77364');for(let j=-1;j<=1;j++){r(x+4+j*5,y-7,5,7,'#548775');r(x+3+j*6,y-10+(j?4:0),6,5,mint)}}
+plant(215,26);plant(220,70)
+box(160,78,8,39,wood);box(209,79,25,38,wood);for(let y of [84,100]){box(211,y,21,14,'#faa988');r(219,y+5,5,2,ink)}
+box(155,76,82,8,'#ffb494');box(173,54,34,22,ink);r(175,56,30,17,'#96dae2');for(let y=59;y<70;y+=4)r(179,y,9+y%10,2,cream);box(169,74,42,3,cream)
+box(159,62,10,15,'#aa94c9');r(161,64,6,9,cream)
+for(let j=0;j<5;j++)r(62-j*5,119+j*3,116+j*10,31-j*6,['#9577a5','#b398ca','#d9bde1','#b398ca','#b398ca'][j])
+let H=['#473049','#a56042','#f3bd69','#8873b7'][hair],S=['#ffcfab','#cb855d','#8c503e','#ffe1cf'][skin],T=[pink,mint,'#a595eb','#eaae47'][shirt]
+r(105,130,32,3,'#916fa3');box(111,113,20,15,'#56618f');r(120,120,2,9,ink);for(let x of [109,122])box(x,126,11,5,cream)
+box(109,99,24,18,T);r(119,104,4,6,cream);r(117,105,8,3,cream)
+for(let x of [105,130]){box(x,101,7,12,T);box(x,111,7,5,S)}
+box(105,78,32,24,H);box(109,73,24,10,H);r(107,80,28,9,H);r(110,85,22,14,S);r(113,99,16,2,S);r(109,82,11,6,H);r(127,83,6,5,H)
+for(let x of [115,125]){r(x,89,2,5,ink);r(x-2,94,5,2,pink)}r(120,96,3,1,ink)
+}
+function show(){
+if(started)paint();else draw();$('date').textContent=started?month===10?'MOVE-OUT DAY':months[month].toUpperCase()+' · '+(month+1)+'/10':'MOVE-IN DAY'
+$('stats').innerHTML=names.map((n,i)=>'<div><b>'+n+' '+(i===0?(s[i]/10).toFixed(1):i===1?'$'+s[i]:s[i])+'</b><i><em style="width:'+Math.min(100,s[i]/[.4,2,1,1,1][i])+'%;background:'+['#ae93dc','#73c7a5','#ffc34e','#ff8dae','#80c5ed'][i]+'"></em></i></div>').join('')
+}
+function setup(){
+show();$('log').textContent='Ten months. One tiny dorm. Can you finish with a 2.0 GPA and still have a life?'
+$('panel').innerHTML='<small>01 / STUDENT ID</small><h2>Meet your freshman</h2><label>First name<input maxlength=16 value="Alex" id=who></label>'+['Hair','Skin tone','Sweater'].map((a,i)=>'<button onclick="cycle('+i+')">'+a+'　›</button>').join('')+'<button class=go onclick="start()">Move in & explore →</button>'
+}
+function cycle(i){if(!i)hair=(hair+1)%4;else if(i===1)skin=(skin+1)%4;else shirt=(shirt+1)%4;draw()}
+function start(){player=$('who').value.trim()||'Alex';started=true;plan()}
+const actions=[['Sleep',0,0,33,7],['Study',1,0,-16,-4],['Work',0,45,-17,-5],['Text friends',0,0,-5,9,9]]
+const events=[
+['Open door policy','Your roommate Sam invites the whole floor over for pizza.',['Split the pizza',0,-15,-8,10,14,1],['Unpack solo',0,0,10,4,2]],
+['Club fair','The badminton team has one doubles spot left.',['Buy a racket and join',0,-35,-12,15,20],['Try the free coding club',1,0,-10,3,6]],
+['Fall midterms','The exam starts in an hour.',['Review your notes',1,0,-13],['Walk to class with Sam',0,0,7,5,2,1]],
+['House party','Sam knows the DJ. Your lab report is due tomorrow.',['Stay until the last song',-2,-10,-20,14,21,1],['Finish the report',2,0,-7,-4]],
+['Winter finals','One last exam before break.',['Book a tutor',2,-40,-5],['Take a power nap',0,0,18,4]],
+['Back on campus','Sam misses home. The room is unusually quiet.',['Cook dinner together',0,-12,0,12,5,2],['Pick up a dining hall shift',0,40,-15,-6]],
+['Two tickets','Sam has an extra ticket to a sold-out show.',['Go together',0,-20,-12,18,12,1],['Host a free movie night',0,0,8,6,4]],
+['Spring midterms','Your study group is meeting at sunrise.',['Set the alarm',2,0,-20,-5,5],['Study solo after breakfast',0,0,10,5]],
+['Little 500 weekend','Everyone is heading to the bike race.',['Cheer from the stands',0,-20,-10,14,16],['Work concessions',0,55,-15,0,4]],
+['Last final','Your last exam is in the biggest lecture hall on campus.',['Do a practice test',2,0,-15,-4],['Grab breakfast with Sam',0,-8,12,8,3,1]]]
+const surprises=[['Found $15 in your jeans.',0,15],['Fire drill at 3 a.m.',0,0,-12],['A care package arrived!',0,0,5,8],['Your dorm meme went viral.',0,0,0,4,10],['A rainy week indoors.',0,0,0,-7]]
+function effect(a){return names.concat('Sam').map((n,i)=>a[i+1]?(a[i+1]>0?'+':'')+(i? a[i+1]:(a[1]/10).toFixed(1))+' '+n:'').filter(Boolean).join(' · ')}
+function apply(a){s=s.map((v,i)=>Math.max(0,Math.min([40,Infinity,100,100,100][i],v+(a[i+1]||0))));bond+=a[6]||0;show()}
+function buttons(list,fn){return list.map((a,i)=>'<button '+(s[1]+a[2]<0?'disabled':'')+' onclick="'+fn+'('+i+')">'+a[0]+'<span>'+effect(a)+'</span></button>').join('')}
+const cv=ctx.canvas,locations=['Dorm','Library','Café','Rec Center','Student Union','Lecture Hall'],colors=['#d96986','#8171ac','#e69050','#549998','#c45566','#5481ac']
+actions.push(['Play badminton',0,0,-14,15,9],['Go to club night',0,-10,-6,10,17,1],['Attend class',2,0,-12,-3],['Buy a latte',0,-6,18,6],['Study with Sam',1,0,-12,3,4,1],['Tutor a classmate',1,20,-18,0,3],['Yoga',0,0,12,9],['Volunteer',0,0,-8,7,11])
+const menu=[[0,3],[1,8],[2,7],[4,10],[5,11],[6,9]],tips=['A quick nap before the next lecture?','The quiet floor is upstairs. Sam saved you a seat.','The morning shift needs a hand.','Open courts until midnight.','There’s always something going on here.','Office hours start in ten minutes.']
+let place=0,x=24,y=24,route=[],keys=[],walking=false,moving=false,face=0,tick=0,visited=new Set([0]),lastNear=-2,notice='',auto=false
+const doors=locations.map((_,i)=>[8+16*(i%3),i<3?10:27]),stations=[[11,16],[37,16],[24,29]]
+function rect(a,b,w,h,c){ctx.fillStyle=c;ctx.fillRect(a,b,w,h)}
+function frame(a,b,w,h,c){rect(a,b,w,h,ink);rect(a+2,b+2,w-4,h-4,c)}
+function label(a,b,t,c=cream){
+ctx.font='bold 12px monospace';ctx.textAlign='center';let w=Math.ceil(ctx.measureText(t).width/2)*2+12
+frame(a-w/2,b,w,19,c);ctx.fillStyle=ink;ctx.fillText(t,a,b+14)}
+function tree(a,b){
+let c=month>=4&&month<7?'#ecf3ff':month>=2&&month<=3?'#ffb55c':month>=8?'#ffbad5':'#77bd83'
+rect(a-10,b-3,22,5,'#73aa81');frame(a-3,b-16,7,17,wood)
+rect(a-10,b-26,20,16,'#427267');rect(a-13,b-23,26,10,'#427267');rect(a-10,b-27,20,13,c);rect(a-6,b-31,12,7,c);rect(a-7,b-24,5,3,cream)}
+function avatar(a,b,n=-1){
+let h=n<0?['#473049','#a56042','#f3bd69','#8873b7'][hair]:['#482736','#cf7536','#312340','#8052ac'][n%4],f=n<0?['#ffcfab','#cb855d','#8c503e','#ffe1cf'][skin]:['#e6ab85','#ffcca2','#99583e','#e7a280'][n%4],t=n<0?[pink,mint,'#a595eb','#eaae47'][shirt]:colors[n]
+let step=n<0?(moving&&tick%4<2?2:0):(place<0&&walking&&Math.floor(clock/(5+n))%2?2:0)
+rect(a-9,b-2,18,4,'#53436a55');frame(a-6,b-7-step,6,8,cream);frame(a,b-7+step,6,8,cream)
+frame(a-8,b-15,16,11,t);rect(a-2,b-12,4,4,cream);frame(a-9,b-27,18,15,h);rect(a-6,b-29,12,4,ink);rect(a-6,b-27,12,7,h)
+if(n>=0||face!==3){let d=n>=0?0:face===1?-2:face===2?2:0;rect(a-6+d,b-21,12,8,f);for(let i of [-4,2])rect(a+i+d,b-19,2,3,ink)}
+if(n<0){let q=b-38+Math.round(Math.sin(Date.now()/230)*2);for(let i=0;i<5;i++)rect(a-5+i,q+i,10-2*i,1,ink)}
+}
+function outside(){
+let winter=month>=4&&month<7
+rect(0,0,384,256,winter?'#daebf3':'#9ed69b')
+for(let i=0;i<370;i++)rect(i*71%384,i*i*17%257,3,2,i%6?'#81bd9366':cream)
+for(let a of [64,192,320])rect(a-15,68,30,188,'#eed4ae')
+for(let b of [94,144,230]){rect(0,b,384,24,'#eed4ae');for(let j=0;j<30;j++)rect(j*19%384,b+4+j%4*4,7,2,'#dfc39f')}
+for(let a of [13,123,144,240,261,371])for(let b of [52,89,142,202,231])tree(a,b)
+for(let a of [87,267]){frame(a,124,30,9,wood);rect(a+3,133,3,5,ink);rect(a+24,133,3,5,ink)}
+for(let i=0;i<6;i++){
+let [u,v]=doors[i],a=u*8,b=v*8,c=colors[i]
+rect(a-45,b-5,94,10,'#567e7366');frame(a-44,b-51,88,52,i%2?'#f8d6ae':'#efab92')
+for(let j=0;j<6;j++)rect(a-42,b-47+j*8,84,1,'#c1757044')
+frame(a-49,b-57,98,15,c);frame(a-42,b-64,84,10,c);rect(a-40,b-56,80,7,c)
+for(let k of [-35,-21,12,26]){frame(a+k,b-34,11,20,'#a7dbea');rect(a+k+2,b-28,7,2,cream);rect(a+k-1,b-14,13,3,cream)}
+frame(a-10,b-23,20,24,ink);rect(a-7,b-20,14,20,'#76556c');rect(a+3,b-11,3,3,'#ffdc6d');rect(a-13,b,26,4,cream)
+label(a,b-59,locations[i],visited.has(i)?'#ffea9b':cream)
+}
+}
+function inside(){
+let c=colors[place];rect(0,0,384,256,'#edba96')
+for(let j=0;j<256;j+=12){rect(0,j,384,1,'#dba386');for(let i=j%24;i<384;i+=48)rect(i,j,1,12,'#dba386')}
+rect(0,0,384,76,c);frame(0,70,384,9,cream)
+for(let a of [18,302]){frame(a,10,64,55,cream);rect(a+5,15,54,45,'#9cdaed');rect(a+29,15,5,45,cream);rect(a+4,36,56,4,cream);rect(a+8,49,14,11,mint)}
+label(192,24,locations[place].toUpperCase())
+frame(120,154,144,57,c);rect(125,159,134,47,cream);rect(128,162,128,41,c)
+if(place===3){for(let a of [140,192,244])rect(a,164,2,37,cream);rect(140,181,105,2,cream)}
+else for(let j=-3;j<=3;j++)rect(189+j*15,179,6,6,cream)
+for(let i of [0,1]){
+let a=i?296:88
+if(place===0&&!i){frame(a-39,75,78,53,pink);frame(a-30,79,60,15,cream);for(let j=-2;j<=2;j++)rect(a+j*12,103,5,5,cream)}
+else{
+frame(a-40,102,80,27,wood);frame(a-43,98,86,11,'#ffd698')
+if(place===1){for(let j=0;j<9;j++)frame(a-36+j*8,78+j%3*3,9,22-j%3*3,colors[j%6])}
+else if(place===2){frame(a-25,75,30,25,ink);rect(a-20,79,19,7,mint);frame(a+12,86,14,14,cream);rect(a+25,89,4,8,cream)}
+else if(place===3){for(let j of [-18,18]){rect(a+j-10,88,20,4,ink);for(let k of [-12,7])frame(a+j+k,81,7,18,c)}}
+else if(place===5){frame(a-34,65,68,33,'#356456');for(let k=0;k<3;k++)rect(a-26,72+k*8,34+k*6,2,cream)}
+else avatar(a,99,place)
+}
+label(a,110,actions[menu[place][i]][0])
+}
+label(192,225,'↓ Campus','#ffe998')
+}
+const updates=[
+[['I got asked to captain the team. I’m kind of scared.','You already look out for everyone.','Okay. I’ll tell coach yes.','Try it for one semester.','That makes it feel less scary.'],['Our team needs a name. Any ideas?','The Birdie Bunch.','Printing that on our shirts immediately.','Net Results.','That is such a dad joke. I love it.']],
+[['The station wants a theme night. Help?','Songs from middle school.','I’ll find my old headphones.','Local bands only.','I know a drummer who’ll be thrilled.'],['Someone recognized my voice at the café!','You’re basically famous.','I’ll try to stay humble.','Did they request a song?','Yeah. The one I played twice by accident.']],
+[['Should I enter the hackathon? I’ve never done one.','Let’s go as a team.','I’ll sign us up!','Go for the free pizza.','Finally, a realistic goal.'],['My app can find empty study rooms. What else does it need?','A filter for outlets.','My laptop battery thanks you.','A noise rating.','You have clearly met the third floor.']],
+[['Someone left a review of my movie! Should I read it?','We’ll read it together.','Four stars! I’m framing this.','Save it until after class.','Good call. I need to focus.'],['I need a sound effect for a creaky door.','Record my closet.','Meet you at the dorm in five.','Try the library stairs.','Perfect. Those stairs are haunted.']]
+]
+function updateFor(i){return updates[i][(month+i)%2]}
+const pals=[
+['Mia','Badminton club',13,19,14,'I signed up for doubles and my partner just dropped. Do you play?',
+['I’ll play. You take the net?','I’ll take the net. Just promise we won’t wear matching headbands.','our doubles match'],
+['I’m better at cheering.','Perfect. Our entire cheering section is currently my dad.','your offer to cheer'],
+'We’re down 19–20 and I’m serving. What would you tell me?','One point at a time.','I needed that. I keep thinking about the scoreboard.','Picture the victory dinner.','Dumplings after practice? Now I have a reason to win.','Play a doubles match','That last rally was ridiculous. Same court next week?', [0,0,-6,10,4]],
+['Leo','Campus radio',30,43,14,'I got the midnight radio slot. What’s the first song supposed to feel like?',
+['Driving home with the windows down.','Okay, loud guitars and absolutely no homework.','that windows-down playlist'],
+['Walking through campus in the rain.','I have the perfect piano track for that.','that rainy night playlist'],
+'I froze on air yesterday. The microphone was on for twelve seconds.','I’ll call in next time.','Your number’s going on a sticky note next to the mixer.','Call it a dramatic pause.','Twelve seconds of experimental jazz. I can sell that.','Co-host a radio show','Three people called in! Only one of them was my mom.',[0,0,-4,5,9]],
+['Nia','Computer science',19,29,19,'My study group has turned into a snack exchange. What would you bring?',
+['Homemade cookies.','You just earned the seat next to me.','those homemade cookies'],
+['A bag of sour candy.','Yes! Something to keep us awake through calculus.','that sour candy'],
+'My code finally runs, but I have no idea why. Been there?','Let’s trace it together.','Found it! I had the same variable twice.','Save a copy before touching it.','You just saved my entire lab grade.','Study together','We finished the whole review sheet. That counts toward your next exam.',[0,0,-7,4,2]],
+['Kai','Film society',5,43,31,'I’m filming a short movie in the dorm. What should be behind the locked door?',
+['A second, identical hallway.','Creepy. I can film that for zero dollars.','the endless hallway idea'],
+['A raccoon with a student ID.','I have a plush raccoon. We can make this work.','the raccoon idea'],
+'The screening is tonight. What if nobody shows up?','I’ll sit in the front row.','Then I’ll know where to look during the Q&A.','I’ll invite my whole floor.','Okay, I’m getting more popcorn.','Host a movie night','We stayed through the credits and spotted your name twice.',[0,0,12,7,1]]
+].map((d,i)=>({d,name:d[0],x:d[2]+4+i,y:d[4],dir:i%2?-1:1,points:0,last:-1,memory:'',outings:0}))
+let target=-1,clock=0,active=-1,outing=-1
+const chat=$('chat')
+function rank(p){return p.points>=6?'Best friend':p.points>=3?'Friend':p.points?'Acquaintance':'New face'}
+function closest(){if(place!==-1)return -1;return pals.findIndex(p=>Math.hypot(p.x-x,p.y-y)<=3.5)}
+function crowd(){
+pals.forEach((p,i)=>{
+let a=p.x*8,b=p.y*8
+avatar(a,b,i)
+let off=p.y===31||p.y===19?-44:3
+ctx.font='bold 10px monospace';ctx.textAlign='center'
+let txt=p.name+(p.points>=3?' ♥':'')
+let w=ctx.measureText(txt).width+8
+rect(Math.round(a-w/2),b+off,Math.ceil(w),13,p.last===month?'#fff3de':i===target?'#ffd776':ink)
+ctx.fillStyle=p.last===month||i===target?ink:cream;ctx.fillText(txt,a,b+off+10)
+})
+}
+function wander(){
+if(place!==-1)return
+clock++
+for(let [i,p] of pals.entries()){
+if(i===target||clock%(5+i)||Math.hypot(x-p.x,y-p.y)<3.6)continue
+if(p.x+p.dir<p.d[2]||p.x+p.dir>p.d[3])p.dir*=-1
+p.x+=p.dir
+}
+let j=closest();$('talk').hidden=j<0;$('talk').textContent=j<0?'': 'Talk to '+pals[j].name+' [T]'
+}
+function meet(i){
+if(!walking||place!==-1)return
+let p=pals[i];if(Math.hypot(x-p.x,y-p.y)<3.6)return speak(i)
+let a=p.x+(x<p.x?-2:2)
+go(a,p.y);target=i
+}
+function directory(){
+return '<p>Tap a student or walk close and press <b>T</b>. Chat once a month to grow closer.</p><div class="people">'+pals.map((p,i)=>'<button onclick="meet('+i+')">'+p.name+' '+(p.last===month?'✓':'')+'<span>'+rank(p)+' · '+p.points+'/6</span></button>').join('')+'</div><details><summary>Walk to a building</summary>'+locations.map((v,i)=>'<button onclick="navigate('+i+')">'+v+'<span>'+menu[i].map(k=>actions[k][0]).join(' · ')+'</span></button>').join('')+'</details>'
+}
+function dialogText(body){
+let p=pals[active]
+chat.innerHTML='<small>'+p.d[1]+' · '+rank(p)+'</small><h2>'+p.name+' <strong>'+('♥'.repeat(p.points)+'♡'.repeat(6-p.points))+'</strong></h2>'+body+'<button class="bye" onclick="chat.close()">Back to campus</button>'
+if(!chat.open)chat.showModal()
+}
+function speak(i){
+if(i<0||!walking)return
+stop();walking=false;active=i
+let p=pals[i],d=p.d
+if(p.last===month)return dialogText('<p>“Hey again! Catch me next month? I’m running late for class.”</p>'+invite(p))
+let stage=p.memory?1:0
+if(p.points>=3){
+let u=updateFor(i)
+dialogText('<p>“Hey, <b id="friendName"></b>! '+u[0]+'”</p><button onclick="reply(0)">'+u[1]+'</button><button onclick="reply(1)">'+u[3]+'</button>')
+$('friendName').textContent=player;return
+}
+dialogText('<p>“'+(stage?'I still remember '+p.memory+'. '+d[8]:d[5])+'”</p>'+[0,1].map(j=>'<button onclick="reply('+j+')">'+(stage?d[9+j*2]:d[6+j][0])+'</button>').join(''))
+}
+function invite(p){
+if(p.points<3)return '<p>Reach 3 hearts to unlock hangouts. Come back next month.</p>'
+if(outing===month)return '<p>You’ve already hung out with someone this month.</p>'
+return '<button class="go" onclick="hang()"> '+p.d[13]+'<span>'+effect(['',...p.d[15]])+'</span></button><small>One free hangout each month</small>'
+}
+function reply(j){
+let p=pals[active],d=p.d,old=p.points,msg
+if(p.last===month)return
+if(!p.memory){msg=d[6+j][1];p.memory=d[6+j][2];p.points=j?1:2}
+else if(old<3){msg=d[10+j*2];p.points+=2}
+else{msg=updateFor(active)[2+j*2];p.points=Math.min(6,old+1)}
+p.last=month
+dialogText('<p>“'+msg+'”</p><b>'+(old<3&&p.points>=3?'You’re friends now!':old<6&&p.points===6?'Best friends!':p.points>old?'+'+(p.points-old)+' ♥':'Friendship maxed out')+'</b>'+invite(p))
+}
+function hang(){
+let p=pals[active];if(outing===month||p.points<3)return
+outing=month;p.outings++;p.points=Math.min(6,p.points+1);if(active===2)prep++
+apply(['',...p.d[15]])
+dialogText('<p>“'+p.d[14]+'”</p><b>'+effect(['',...p.d[15]])+'</b><p>See you next month!</p>')
+}
+chat.onclose=()=>{walking=true;active=-1;lastNear=-2;refresh();paint()}
+
+function paint(){if(!started)return;if(place<0){outside();crowd()}else inside()
+for(let j=0;j<route.length;j+=2)rect(route[j][0]*8-2,route[j][1]*8-2,4,4,ink)
+avatar(x*8,y*8)}
+function targets(){return place<0?doors:stations}
+function near(){return targets().findIndex(([a,b])=>Math.abs(x-a)<=4&&y>=b&&y<=b+4)}
+function valid(a,b){return a>0&&a<48&&b>=5&&b<32&&(place<0?![13,123,144,240,261,371].some(tx=>Math.abs(tx-a*8)<10&&[52,89,142,202,231].some(ty=>Math.abs(ty-b*8)<7))&&!(b===16&&((a>=11&&a<=14)||(a>=34&&a<=37)))&&!doors.some(([u,v])=>Math.abs(a-u)<=5&&b<=v&&b>v-8):b>=11&&!(b<=16&&(Math.abs(a-11)<=5||Math.abs(a-37)<=5)))}
+function stop(){target=-1;keys=[];route=[];moving=false;auto=false}
+function enter(i){
+stop();$("talk").hidden=true;face=0
+if(i<0){[x,y]=doors[place];y+=3}
+else{x=24;y=24;visited.add(i);if(visited.size===6&&!notice){notice='Campus tour complete! +$30';apply(['',0,30])}}
+place=i;lastNear=-2;refresh();paint()
+}
+function refresh(){
+let n=near();if(n===lastNear)return;lastNear=n
+$('where').textContent=place<0?'THE QUAD':locations[place].toUpperCase()
+let prompt=n<0?'Walk to a sign':place<0?'Enter '+locations[n]:n===2?'Go outside':actions[menu[place][n]][0]
+$('use').textContent=prompt+' [E]';$('use').disabled=n<0
+$('panel').innerHTML='<small>EXPLORE  /  '+visited.size+' OF 6</small><h2>'+(place<0?'The quad':locations[place])+'</h2>'+(place<0?directory():'<p>'+tips[place]+'</p>'+menu[place].map((k,i)=>'<button onclick="navigate('+i+')" '+(s[1]+actions[k][2]<0?'disabled':'')+'>'+actions[k][0]+'<span>'+effect(actions[k])+'</span></button>').join('')+'<button class=go onclick="navigate(2)">Walk outside →</button><p>Choose one activity to advance the month. Exploring is free.</p>')+'<small>'+(notice||'Visit all six places for $30')+'</small><p>Study or attend class before exams in Oct, Dec, Mar and May. Sessions so far: '+prep+'</p>'
+}
+function use(){
+if(!walking)return
+let n=near();if(n<0)return
+if(place<0)return enter(n)
+if(n===2)return enter(-1)
+let k=menu[place][n]
+if(s[1]+actions[k][2]<0){$('log').textContent='You need more cash. Try a shift at the café.';return}
+stop();walking=false
+if(k===3){
+$('textCost').textContent=effect(actions[k])
+$('textBox').showModal()
+return
+}
+commitActivity(k)
+}
+$('textBox').onclose=()=>{if($('textBox').returnValue==='send'){$('textBox').returnValue='';commitActivity(3)}else{walking=true;paint()}}
+$('confirmText').onclick=()=>$('textBox').close('send')
+function commitActivity(k){
+$('controls').hidden=true;act(k);$('panel').scrollIntoView({block:'nearest'})
+}
+function navigate(i){if(!walking)return;let [a,b]=targets()[i];go(a,b+2,true)}
+function go(a,b,interact=false){
+stop();if(!valid(a,b))return
+let queue=[[x,y,[]]],seen=new Set([x+y*48])
+for(let [u,v,path] of queue){
+if(u===a&&v===b){route=path;auto=interact;if(!route.length&&auto)use();return}
+for(let [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+let p=u+dx,q=v+dy,id=p+q*48;if(!seen.has(id)&&valid(p,q)){seen.add(id);queue.push([p,q,path.concat([[p,q]])])}
+}}
+}
+cv.onclick=e=>{
+if(!walking)return;let r=cv.getBoundingClientRect(),a=(e.clientX-r.left)*48/r.width,b=(e.clientY-r.top)*32/r.height
+if(place===-1){let j=pals.findIndex(p=>Math.abs(p.x-a)<2.3&&b>=p.y-(p.y>=19?5.6:3.7)&&b<=p.y+(p.y>=19?0.4:2));if(j>=0)return meet(j)}
+let i=targets().findIndex(([u,v])=>Math.abs(a-u)<6&&b>=v-(place<0?8:5)&&b<=v+1)
+if(i>=0)navigate(i);else go(Math.round(a),Math.round(b))}
+const dirs={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}
+function step(){
+if(!walking)return
+wander();let key=keys.at(-1),p=x,q=y
+if(key){let [dx,dy]=dirs[key];p+=dx;q+=dy}
+else if(route.length)[p,q]=route.shift()
+moving=valid(p,q)&&(p!==x||q!==y)
+if(moving){face=p<x?1:p>x?2:q<y?3:0;x=p;y=q;tick++;refresh()}
+paint();if(!route.length&&target>=0)return speak(target);if(!route.length&&auto){auto=false;use()}
+}
+function press(k){target=-1;route=[];auto=false;if(!keys.includes(k))keys.push(k);step()}
+function release(k){keys=keys.filter(v=>v!==k)}
+window.addEventListener('keydown',e=>{if(!walking)return;let k=e.key.toLowerCase();if(k==='t'&&!e.repeat)return speak(closest());if(dirs[k]||k==='e'){e.preventDefault();if(!e.repeat)k==='e'?use():press(k)}})
+window.addEventListener('keyup',e=>release(e.key.toLowerCase()))
+window.addEventListener('blur',stop)
+for(let b of document.querySelectorAll('[data-dir]')){
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.dir)}
+b.onlostpointercapture=()=>release(b.dataset.dir)}
+setInterval(step,58)
+function plan(){
+stop();walking=true;cv.width=384;cv.height=256;lastNear=-2;$('controls').hidden=false
+show();refresh();paint();$('log').textContent=player+' · Sam ♥ '+bond+' · '+(historyLog.at(-1)||'Tap ↓ Campus to explore. Walk with WASD or arrows. Press E to interact.')
+$('room').scrollIntoView({block:'nearest'})
+}
+let choices,exam
+function act(i){
+$('spots').innerHTML='';apply(actions[i]);prep+=+([1,6,8,9].includes(i))
+let [title,story,...opts]=events[month];exam=[2,4,7,9].includes(month)
+if(month===6&&bond>=3){story='Sam saved you a front-row seat. After all those nights together, the ticket is on them.';opts=[['Accept the invitation',0,0,-8,20,15,1],opts[1]]}
+choices=opts
+$('log').textContent=actions[i][0]+' · '+effect(actions[i])+' | Study sessions '+prep
+$('panel').innerHTML='<small>'+(exam?'EXAM DAY':'CAMPUS LIFE')+'</small><h2>'+title+'</h2><p>'+story+'</p>'+(exam?'<p>Exam GPA change after your choice: '+(prep?'+0.1':'−0.4')+'. Lose another 0.2 at 20 energy or less.</p>':'')+buttons(opts,'decide')
+}
+function decide(i){
+let a=choices[i];apply(a);let msg=a[0]+' ('+effect(a)+'). '
+if(exam){let d=(prep?1:-4)-(s[2]<=20?2:0);apply(['',d]);msg+='Exam '+effect(['',d])+'. ';prep=0}
+if(month%2===1&&month<9){let surprise=surprises[Math.floor(Math.random()*surprises.length)];apply(surprise);msg+=surprise[0]+' '+effect(surprise)+'. '}
+if(!s[2]){apply(['',-2,0,25,-10]);msg+='Burnout! Missed class, took a break. '}
+historyLog.push(months[month]+' · '+msg);month++;if(month===10)finish();else plan()
+}
+function finish(){
+show();let end=s[0]<20?'Academic probation':s[3]<35||s[2]<15?'Running on fumes':s[0]>=35&&s[4]>=65&&s[3]>=70?'Campus all-star':s[0]>=35?'Dean’s list':s[4]>=95?'Social butterfly':s[1]>=220?'Savings champion':'Found your rhythm'
+$('log').textContent=player+' · '+(bond>=4?'Sam wants to room together next year!':'Sam signs your yearbook. See you next fall!')
+$('panel').innerHTML='<small>YEARBOOK / 1 OF 7 ENDINGS</small><h2>'+end+'</h2><p>'+(s[0]<20?'You missed the 2.0 cutoff. Try studying once before each exam.':'You made it through freshman year with a '+(s[0]/10).toFixed(1)+' GPA and $'+s[1]+' left.')+'</p><button class=go onclick="location.reload()">Play again ↻</button><p>Campus friendships</p>'+pals.map(p=>p.name+' · '+rank(p)+' ('+p.outings+' hangouts)').join('<br>')+'<details><summary>Your year in review</summary>'+historyLog.map(t=>'<p>'+t+'</p>').join('')+'</details>'
+}
+setup()
+</script></html>
